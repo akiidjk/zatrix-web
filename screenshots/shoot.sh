@@ -3,6 +3,13 @@
 # and saves a picture as out/NAME.png.
 # THEME: 0 Mono, 1 Paper, 2 Cobalt. STEPS: what NanoUI does before the picture, like "click:General;live:1".
 # ZATRIX is the binary. SIZE (1440x900) and WAIT (seconds for the first sync) are optional.
+#
+# Needs Docker, Python with NumPy and Pillow, and Zatrix built with -Dcrypto=true -Dmath=true. In this folder:
+#   export POSTGRES_PASSWORD=$(openssl rand -hex 16) SYNAPSE_PORT=18008
+#   docker compose -p zatrix-shots up -d --wait
+#   python3 art.py img && python3 seed.py img
+#   ZATRIX=~/zatrix/zig-out/bin/zatrix ./shoot.sh mono 0 ada "click:Observing log;live:2"
+#   docker compose -p zatrix-shots down -v
 set -eu
 here=$(dirname "$(readlink -f "$0")")
 zatrix=$(readlink -f "${ZATRIX:?Set the path of the zatrix binary}")
