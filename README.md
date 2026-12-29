@@ -1,6 +1,6 @@
 # zatrix-web
 
-The website of [Zatrix](https://github.com/akiidjk/zatrix): **[akiidjk.github.io/zatrix-web](https://akiidjk.github.io/zatrix-web/)**
+The website of [Zatrix](https://github.com/akiidjk/zatrix): **[zatrix.org](https://zatrix.org)**
 
 ```sh
 npm install
