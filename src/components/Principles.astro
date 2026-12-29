@@ -1,0 +1,93 @@
+---
+/** The order from `docs/philosophy.md`. It is a ranking, so the size of the type is the rank. */
+import { file } from '../data/site';
+
+const ranks = [
+  { name: 'Privacy and safety', text: 'No analytics and no automatic crash reports. Notifications name no room, sender or text unless you ask for it.' },
+  { name: 'Protocol correctness', text: 'Behavior is checked against the stable Matrix specification, not against what other clients happen to do.' },
+  { name: 'Recovery', text: 'A lost connection, a locked keyring or a full disk is a state with a way out, and the app says which one it is in.' },
+  { name: 'Readability', text: 'Code gets read more often than it gets written.' },
+  { name: 'Maintainability', text: 'Zig and its standard library come first. A dependency has to be worth its upkeep.' },
+  { name: 'Measured performance', text: 'Speed targets are written down as unverified until somebody has measured them.' },
+  { name: 'Delivery speed', text: 'Last, and meant that way.' },
+];
+---
+
+<section id="principles" aria-labelledby="principles-title">
+  <div class="wrap">
+    <header>
+      <h2 id="principles-title">When two goals collide, the higher one wins.</h2>
+      <p class="muted">
+        This order is from the project's <a href={file('docs/philosophy.md')}>principles</a>. It decides what gets merged.
+      </p>
+    </header>
+    <ol>
+      {
+        ranks.map(({ name, text }, i) => (
+          <li data-progress="enter" style={`--rank:${i}`}>
+            <h3>{name}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 12px clamp(32px, 6vw, 120px);
+    align-items: end;
+    margin-bottom: clamp(28px, 5vh, 56px);
+  }
+  h2 {
+    font-size: clamp(1.4rem, 1.1rem + 0.9vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 8px clamp(32px, 6vw, 120px);
+    align-items: baseline;
+    padding-block: clamp(14px, 2.4vh, 26px);
+    border-top: 1px solid var(--line);
+  }
+  h3 {
+    --size: calc(1 - var(--rank) * 0.118);
+    font-size: calc(clamp(2.3rem, 0.9rem + 5.1vw, 6.2rem) * var(--size));
+    line-height: 1;
+    letter-spacing: -0.045em;
+    /* Fills with ink from the left as it comes up. */
+    --ink: calc(var(--p, 1) * 150% - 20%);
+    background: linear-gradient(90deg, var(--text) calc(var(--ink) - 12%), color-mix(in srgb, var(--text) 40%, var(--bg)) var(--ink));
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.12em;
+  }
+  li p {
+    color: var(--muted);
+    max-width: 30em;
+  }
+  @media (max-width: 900px) {
+    header,
+    li {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (forced-colors: active) {
+    h3 {
+      color: CanvasText;
+      background: none;
+    }
+  }
+</style>

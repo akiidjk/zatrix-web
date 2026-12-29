@@ -1,0 +1,138 @@
+---
+/** How to build it. There is no release to download yet, and the page says so. */
+import Command from './Command.astro';
+import Icon from './Icon.astro';
+import { file, repo } from '../data/site';
+---
+
+<section id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <header>
+      <h2 id="start-title" class="title" data-reveal>Three lines and it runs.</h2>
+      <p class="lead" data-reveal style="--i:1">
+        Zatrix is experimental and has no packaged release yet, so for now you build it. You need
+        <a href="https://ziglang.org/download/">Zig 0.17</a> and what your system brings along.
+      </p>
+    </header>
+
+    <div class="layout">
+      <ol data-reveal>
+        <li>
+          <h3>Get it and run it</h3>
+          <Command lines={[`git clone ${repo}.git`, 'cd zatrix', 'zig build run']} />
+        </li>
+        <li>
+          <h3>Just look around first</h3>
+          <p>A sample workspace, without an account and without the network. Add <code>--paper</code> to see it in light.</p>
+          <Command lines={['zig build run -- --preview']} />
+        </li>
+        <li>
+          <h3>With everything in it</h3>
+          <p>Encrypted rooms and drawn formulas need <a href="https://rustup.rs">rustup</a> as well. Without them, encrypted rooms are read-only.</p>
+          <Command lines={['zig build run -Dcrypto=true -Dmath=true']} />
+        </li>
+      </ol>
+
+      <aside data-reveal style="--i:1">
+        <h3>What your system needs</h3>
+        <dl>
+          <div><dt>Linux</dt><dd>GTK 3 or 4. GStreamer for video and calls, Enchant for spelling, both optional.</dd></div>
+          <div><dt>macOS</dt><dd>The platform SDK.</dd></div>
+          <div><dt>Windows</dt><dd>Nothing more. It uses Win32.</dd></div>
+        </dl>
+        <h3>What does not work yet</h3>
+        <p>
+          Calls are new: between two people on Linux only, and not yet tried with other apps. Calls of a whole room
+          have no sound or picture. Many features were only tested against a local server. The
+          <a href={file('docs/features.md')}>feature list</a> says what was checked, and how.
+        </p>
+      </aside>
+    </div>
+
+    <div class="join" data-reveal>
+      <p>Found something broken, or want to fix it? The code is AGPL-3.0 and issues are open.</p>
+      <p class="links">
+        <a class="button primary" href={repo}>Zatrix on GitHub <Icon name="go_to" size={16} /></a>
+        <a class="button" href={file('CONTRIBUTING.md')}>How to contribute</a>
+        <a class="button" href={file('docs/roadmap.md')}>Roadmap</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px clamp(32px, 6vw, 120px);
+    align-items: end;
+    margin-bottom: clamp(40px, 8vh, 96px);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 56px clamp(32px, 6vw, 120px);
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 40px;
+    min-width: 0;
+  }
+  li {
+    min-width: 0;
+  }
+  h3 {
+    font-size: 1.18rem;
+    letter-spacing: -0.014em;
+    margin-bottom: 8px;
+  }
+  li p,
+  aside p,
+  dd {
+    color: var(--muted);
+    max-width: 36em;
+  }
+  dl {
+    margin-block: 4px 40px;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 16px;
+    padding-block: 13px;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 550;
+  }
+  .join {
+    margin-top: clamp(56px, 10vh, 120px);
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .join > p:first-child {
+    max-width: 26em;
+    font-size: 1.12rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  @media (max-width: 900px) {
+    header,
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

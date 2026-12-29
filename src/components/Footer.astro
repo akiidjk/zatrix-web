@@ -1,0 +1,58 @@
+---
+import Contour from './Contour.astro';
+import { links } from '../data/site';
+---
+
+<footer data-progress="enter">
+  <div class="wrap">
+    <nav aria-label="Project">
+      <ul>{links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+    </nav>
+    <p class="muted">
+      The pictures on this page were taken from Zatrix itself, with invented people and rooms. Matrix is a project of the
+      Matrix.org Foundation, which has nothing to do with Zatrix.
+    </p>
+  </div>
+  <div class="word"><Contour shape="word" dx={86} dy={150} /></div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: clamp(40px, 7vh, 80px);
+    overflow: clip;
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 32px clamp(32px, 6vw, 120px);
+    font-size: 0.96rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    columns: 2;
+    column-gap: 32px;
+    max-width: 34em;
+  }
+  a {
+    display: inline-block;
+    padding-block: 5px;
+    text-decoration-color: transparent;
+  }
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+  /* The word sinks below the end of the page, and its outlines come apart on the way. */
+  .word {
+    --spread: var(--p, 1);
+    padding-inline: var(--gutter);
+    max-width: 1640px;
+    margin: clamp(40px, 8vh, 96px) auto -7%;
+  }
+  @media (max-width: 780px) {
+    .wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

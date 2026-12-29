@@ -1,0 +1,156 @@
+---
+/** What a message can be. Every picture is a piece of a real conversation in the application. */
+import Shot from './Shot.astro';
+import code from '../assets/shots/code.webp';
+import math from '../assets/shots/math.webp';
+import poll from '../assets/shots/poll.webp';
+import switcher from '../assets/shots/switcher.webp';
+import voice from '../assets/shots/voice.webp';
+---
+
+<section id="messages" aria-labelledby="messages-title">
+  <div class="wrap">
+    <header>
+      <h2 id="messages-title" class="title" data-reveal>People send more than text.</h2>
+      <p class="lead" data-reveal style="--i:1">
+        These are cut-outs from the running app, from the chat of an imaginary observatory. Nothing here is a mock-up.
+      </p>
+    </header>
+
+    <div class="grid" data-progress="enter">
+      <figure class="math">
+        <div class="shot" data-reveal>
+          <Shot src={math} alt="A conversation about spectroscopy with a chart and two typeset formulas" sizes="(max-width: 900px) 92vw, 56vw" />
+        </div>
+        <figcaption>
+          <h3>Formulas, typeset</h3>
+          <p>Write LaTeX between dollar signs. Fractions, roots and matrices are drawn in the colors of your theme.</p>
+        </figcaption>
+      </figure>
+
+      <figure class="poll">
+        <div class="shot" data-reveal>
+          <Shot src={poll} alt="A poll about where to observe, with four of six votes for the pass" sizes="(max-width: 900px) 92vw, 36vw" />
+        </div>
+        <figcaption>
+          <h3>Polls that settle it</h3>
+          <p>Two to twenty options, with votes in the open or hidden until the end. Changed your mind? Click another one.</p>
+        </figcaption>
+      </figure>
+
+      <figure class="voice">
+        <div class="shot" data-reveal>
+          <Shot src={voice} alt="A voice message of 14 seconds with its waveform" sizes="(max-width: 900px) 92vw, 36vw" />
+        </div>
+        <figcaption>
+          <h3>Voice, pictures, video</h3>
+          <p>
+            One click records, one finishes. Clips are decoded in a separate process that can reach neither your files nor
+            the network.
+          </p>
+        </figcaption>
+      </figure>
+
+      <figure class="code">
+        <div class="shot" data-reveal>
+          <Shot src={code} alt="A message with three highlighted lines of Zig" sizes="(max-width: 900px) 92vw, 52vw" />
+        </div>
+        <figcaption>
+          <h3>Code that reads like code</h3>
+          <p>Markdown as you type it, with highlighted blocks, lists, quotes and spoilers that stay shut until clicked.</p>
+        </figcaption>
+      </figure>
+
+      <figure class="keys">
+        <div class="shot" data-reveal>
+          <Shot src={switcher} alt="The quick switcher with three rooms that match the letter m" sizes="(max-width: 900px) 92vw, 40vw" />
+        </div>
+        <figcaption>
+          <h3>Hands on the keyboard</h3>
+          <p>
+            <kbd>Ctrl K</kbd> jumps to a room, <kbd>Ctrl Shift P</kbd> runs a command. The first one works on this page
+            too.
+          </p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px clamp(32px, 6vw, 120px);
+    align-items: end;
+    margin-bottom: clamp(48px, 9vh, 112px);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: clamp(20px, 2.6vw, 48px);
+    row-gap: clamp(56px, 9vh, 112px);
+    align-items: start;
+  }
+  figure {
+    /* The columns pass at slightly different speeds. */
+    translate: 0 calc((1 - var(--p, 1)) * var(--drift, 0px));
+  }
+  .math {
+    grid-column: 1 / 8;
+    grid-row: 1 / 3;
+  }
+  .poll {
+    grid-column: 8 / 13;
+    --drift: 90px;
+  }
+  .voice {
+    grid-column: 8 / 13;
+    --drift: 90px;
+  }
+  .code {
+    grid-column: 1 / 8;
+  }
+  .keys {
+    grid-column: 8 / 13;
+    --drift: 60px;
+  }
+  .shot :global(img) {
+    width: 100%;
+  }
+  figcaption {
+    margin-top: 18px;
+    display: grid;
+    gap: 6px;
+    max-width: 30em;
+  }
+  h3 {
+    font-size: 1.18rem;
+    line-height: 1.3;
+    letter-spacing: -0.014em;
+  }
+  figcaption p {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  kbd {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  @media (max-width: 900px) {
+    header,
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    figure {
+      grid-area: auto !important;
+      translate: none;
+    }
+  }
+</style>

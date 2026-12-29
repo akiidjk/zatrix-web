@@ -1,0 +1,85 @@
+---
+/** Commands for a terminal, with a button that copies them. */
+import Icon from './Icon.astro';
+
+interface Props {
+  lines: string[];
+}
+const { lines } = Astro.props;
+---
+
+<div class="command">
+  <pre tabindex="0"><code>{lines.map((line) => <span>{line}{'\n'}</span>)}</code></pre>
+  <button type="button" data-copy={lines.join('\n')} aria-label="Copy the commands">
+    <Icon name="copy" size={16} />
+    <span aria-live="polite">Copy</span>
+  </button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const label = button.querySelector('span')!;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset['copy']!);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Select it by hand';
+      }
+      setTimeout(() => (label.textContent = 'Copy'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .command {
+    display: flex;
+    align-items: start;
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--low);
+  }
+  pre {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 16px 18px;
+    font-size: 0.92rem;
+    line-height: 1.75;
+  }
+  pre span::before {
+    content: '$ ';
+    color: var(--muted);
+    user-select: none;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    margin: 10px;
+    padding-inline: 10px;
+    border-radius: var(--r);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 0.18s, color 0.18s;
+  }
+  @media (max-width: 560px) {
+    .command {
+      flex-direction: column-reverse;
+    }
+    pre {
+      width: 100%;
+      padding-top: 0;
+    }
+    button {
+      margin: 6px 8px 0;
+    }
+  }
+  button:hover {
+    background: var(--high);
+    color: var(--text);
+  }
+</style>

@@ -1,0 +1,209 @@
+---
+/** The three presets. While this section passes, the whole page wears them one after the other. */
+import Shot from './Shot.astro';
+import cobalt from '../assets/shots/cobalt.webp';
+import mono from '../assets/shots/mono.webp';
+import paper from '../assets/shots/paper.webp';
+
+const presets = [
+  { id: 'mono', name: 'Mono', text: 'Dark gray, and white for the one thing to press.', src: mono },
+  { id: 'paper', name: 'Paper', text: 'Warm and light, for a desk by the window.', src: paper },
+  { id: 'cobalt', name: 'Cobalt', text: 'Deep slate, with blue where it counts.', src: cobalt },
+];
+// The seven that a visitor of the settings can change, in the order of `Palette.Part`.
+const colors = ['bg', 'low', 'surface', 'accent', 'text', 'muted', 'line'];
+---
+
+<section id="themes" aria-labelledby="themes-title">
+  <div class="track" data-progress data-steps="3">
+    <div class="pin">
+      <div class="wrap inner">
+        <div class="words">
+          <h2 id="themes-title">Three presets, seven colors, one line of text.</h2>
+          <ul>
+            {
+              presets.map(({ id, name, text }) => (
+                <li>
+                  <button type="button" data-theme-choice={id}>{name}</button>
+                  <p>{text}</p>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="share">
+            <div class="swatches" aria-hidden="true">{colors.map((c) => <i style={`background:var(--${c})`} />)}</div>
+            <p>Change any of the seven and send the theme to a friend. It travels as its name and seven hex codes.</p>
+          </div>
+        </div>
+        <div class="shot stack">
+          {presets.map(({ id, name, src }) => (
+            <Shot class={`layer ${id}`} src={src} alt={`The same conversation in ${name}`} sizes="(max-width: 980px) 94vw, 62vw" />
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { goTo } from '../scripts/motion';
+  import { setTheme, showTheme, type Theme } from '../scripts/theme';
+
+  const order: Theme[] = ['mono', 'paper', 'cobalt'];
+  const track = document.querySelector<HTMLElement>('#themes .track')!;
+  let inside = false;
+  const show = () => showTheme(inside && track.dataset['step'] ? (order[Number(track.dataset['step'])] ?? null) : null);
+
+  track.addEventListener('step', show);
+  // From when it covers the middle of the window until it leaves it.
+  new IntersectionObserver(
+    ([entry]) => {
+      inside = entry!.isIntersecting;
+      show();
+    },
+    { rootMargin: '-50% 0px -50% 0px' },
+  ).observe(track);
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+    button.addEventListener('click', () => {
+      const theme = button.dataset['themeChoice'] as Theme;
+      setTheme(theme);
+      // While it is pinned, the place on the page decides. So go there.
+      if (track.dataset['step']) goTo(track, (order.indexOf(theme) / 2) * (track.offsetHeight - innerHeight));
+    });
+  }
+</script>
+
+<style>
+  .track {
+    height: 340svh;
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    display: grid;
+    align-items: center;
+  }
+  .inner {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(300px, 0.5fr) 1fr;
+    gap: clamp(32px, 4.5vw, 88px);
+    align-items: center;
+  }
+  h2 {
+    font-size: 1.12rem;
+    line-height: 1.4;
+    font-weight: 550;
+    max-width: 20em;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-block: clamp(20px, 4vh, 44px);
+  }
+  button {
+    font-size: clamp(2.8rem, 1rem + 5.2vw, 6.4rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    color: color-mix(in srgb, var(--text) 54%, var(--bg));
+    transition: color 0.4s;
+  }
+  button:hover {
+    color: var(--muted);
+  }
+  li p {
+    color: var(--muted);
+    display: grid;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.6s var(--out), opacity 0.4s;
+  }
+  :global([data-theme='mono']) li:nth-child(1),
+  :global([data-theme='paper']) li:nth-child(2),
+  :global([data-theme='cobalt']) li:nth-child(3) {
+    & button {
+      color: var(--text);
+    }
+    & p {
+      max-height: 4em;
+      opacity: 1;
+    }
+  }
+  .share {
+    display: grid;
+    gap: 14px;
+    max-width: 26em;
+    font-size: 0.96rem;
+    color: var(--muted);
+  }
+  .swatches {
+    display: flex;
+  }
+  .swatches i {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--outline);
+    margin-right: -1px;
+  }
+  .swatches i:first-child {
+    border-radius: var(--r) 0 0 var(--r);
+  }
+  .swatches i:last-child {
+    border-radius: 0 var(--r) var(--r) 0;
+  }
+  .stack {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    width: calc(100% + var(--gutter) + 6vw);
+    border-radius: var(--r-lg) 0 0 var(--r-lg);
+  }
+  .stack :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: clip-path 1s cubic-bezier(0.65, 0, 0.15, 1);
+    clip-path: polygon(0% 0, 150% 0, 100% 100%, -50% 100%);
+  }
+  /* Each covers the one before along the diagonal of the Z. */
+  :global([data-theme='mono']) .stack :global(:is(.paper, .cobalt)),
+  :global([data-theme='paper']) .stack :global(.cobalt) {
+    clip-path: polygon(150% 0, 150% 0, 100% 100%, 100% 100%);
+  }
+
+  @media (max-width: 980px) {
+    .inner {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .stack {
+      width: 100%;
+      border-radius: var(--r-lg);
+    }
+    ul {
+      margin-block: 16px;
+    }
+  }
+  @media (max-width: 780px) {
+    .pin {
+      top: 56px;
+      height: calc(100svh - 56px);
+    }
+    .share p {
+      display: none;
+    }
+  }
+  :global(html:not([data-motion='on'])) .track {
+    height: auto;
+  }
+  :global(html:not([data-motion='on'])) .pin {
+    position: static;
+    height: auto;
+    padding-block: var(--section);
+  }
+</style>

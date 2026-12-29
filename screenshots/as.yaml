@@ -1,0 +1,10 @@
+id: seed
+url: null
+as_token: seed-as-token-local
+hs_token: seed-hs-token-local
+sender_localpart: seedbot
+rate_limited: false
+namespaces:
+  users: [{exclusive: false, regex: '@.*:example\.org'}]
+  rooms: []
+  aliases: [{exclusive: false, regex: '#.*:example\.org'}]

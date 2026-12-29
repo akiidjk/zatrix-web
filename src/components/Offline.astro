@@ -1,0 +1,147 @@
+---
+/** Two pictures of the same room: without a connection, and a few seconds after it came back. */
+import Icon from './Icon.astro';
+import Shot from './Shot.astro';
+import offline from '../assets/shots/offline.webp';
+import online from '../assets/shots/online.webp';
+
+const sizes = '(max-width: 780px) 860px, min(1200px, 74vw)';
+---
+
+<section id="offline" aria-labelledby="offline-title">
+  <div class="track" data-progress data-steps="2">
+    <div class="pin">
+      <div class="wrap inner">
+        <header>
+          <h2 id="offline-title" class="title">Write now. It leaves when it can.</h2>
+          <div class="lines">
+            <p class="a"><Icon name="cloud_off" /><span>The connection is gone. Your rooms still open from the disk, and what you send waits in line.</span></p>
+            <p class="b"><Icon name="check_circle" /><span>It is back. The queue empties in order, and each retry carries the same transaction ID, so nobody reads a message twice.</span></p>
+          </div>
+        </header>
+        <div class="shot pair">
+          <Shot class="before" src={offline} alt="Zatrix offline: a red bar at the top, and two messages marked Queued offline" sizes={sizes} />
+          <Shot class="after" src={online} alt="The same room after reconnecting: both messages are sent and share one header" sizes={sizes} />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .track {
+    height: 260svh;
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    display: grid;
+    align-items: center;
+    background: var(--low);
+    border-block: 1px solid var(--line);
+  }
+  .inner {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.46fr) 1fr;
+    gap: clamp(32px, 4.5vw, 88px);
+    align-items: center;
+  }
+  .title {
+    font-size: clamp(2.1rem, 1.1rem + 2.7vw, 3.9rem);
+  }
+  .lines {
+    margin-top: 36px;
+    display: grid;
+    gap: 22px;
+  }
+  .lines p {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    color: var(--muted);
+    transition: color 0.5s;
+  }
+  .lines :global(svg) {
+    margin-top: 4px;
+  }
+  .a :global(svg) {
+    color: var(--mention);
+  }
+  .b :global(svg) {
+    color: var(--success);
+  }
+  [data-step='0'] .a,
+  [data-step='1'] .b {
+    color: var(--text);
+  }
+  .pair {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    /* Bleeds off the page, so that the conversation is large enough to read. */
+    width: calc(100% + var(--gutter) + 8vw);
+    border-radius: var(--r-lg) 0 0 var(--r-lg);
+  }
+  .pair :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* The new state comes in along the diagonal of the Z. */
+  .pair :global(.after) {
+    --cut: calc((1 - clamp(0, (var(--p, 1) - 0.32) / 0.36, 1)) * 150%);
+    clip-path: polygon(calc(var(--cut) + 0%) 0, 200% 0, 200% 100%, calc(var(--cut) - 50%) 100%);
+  }
+
+  @media (max-width: 980px) {
+    .inner {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .lines {
+      margin-top: 20px;
+      gap: 12px;
+      font-size: 0.96rem;
+    }
+    .pair {
+      width: calc(100% + var(--gutter));
+    }
+  }
+  @media (max-width: 780px) {
+    .pin {
+      top: 56px;
+      height: calc(100svh - 56px);
+    }
+    .pair {
+      height: 42svh;
+      aspect-ratio: auto;
+    }
+    /* The end of the conversation, where it happens. */
+    .pair :global(img) {
+      inset: auto auto 0 -205px;
+      width: 860px;
+      height: auto;
+      max-width: none;
+    }
+  }
+  /* Without motion, both states stand below each other. */
+  :global(html:not([data-motion='on'])) .track {
+    height: auto;
+  }
+  :global(html:not([data-motion='on'])) .pin {
+    position: static;
+    height: auto;
+    padding-block: var(--section);
+  }
+  :global(html:not([data-motion='on'])) .pair {
+    height: auto;
+    aspect-ratio: auto;
+  }
+  :global(html:not([data-motion='on'])) .pair :global(img) {
+    position: static;
+    height: auto;
+  }
+</style>

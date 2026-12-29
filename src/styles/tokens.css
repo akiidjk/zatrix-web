@@ -1,0 +1,99 @@
+/*
+ * The three presets of Zatrix, value for value from `src/design.zig` of the application.
+ * Colors are registered so that a change of theme fades instead of jumping.
+ */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #0e0f11; }
+@property --lowest { syntax: '<color>'; inherits: true; initial-value: #0a0b0d; }
+@property --low { syntax: '<color>'; inherits: true; initial-value: #141518; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #1a1c20; }
+@property --high { syntax: '<color>'; inherits: true; initial-value: #22252b; }
+@property --highest { syntax: '<color>'; inherits: true; initial-value: #2b2f37; }
+@property --outline { syntax: '<color>'; inherits: true; initial-value: #6e747e; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #2a2d33; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #f2f3f5; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #9ca1aa; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #f2f3f5; }
+@property --accent-hover { syntax: '<color>'; inherits: true; initial-value: #d6d8de; }
+@property --accent-ink { syntax: '<color>'; inherits: true; initial-value: #0e0f11; }
+
+:root,
+[data-theme='mono'] {
+  color-scheme: dark;
+  --bg: #0e0f11;
+  --lowest: #0a0b0d;
+  --low: #141518;
+  --surface: #1a1c20;
+  --high: #22252b;
+  --highest: #2b2f37;
+  --outline: #6e747e;
+  --line: #2a2d33;
+  --text: #f2f3f5;
+  --muted: #9ca1aa;
+  --accent: #f2f3f5;
+  --accent-hover: #d6d8de;
+  --accent-ink: #0e0f11;
+  --success: #2e9e6b;
+  --warning: #d9822b;
+  --mention: #e36363;
+  --lock: #e5b93c;
+}
+
+[data-theme='paper'] {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --lowest: #ffffff;
+  --low: #f1f0ec;
+  --surface: #eae9e4;
+  --high: #e2e0da;
+  --highest: #d8d6cf;
+  --outline: #767982;
+  --line: #dcdad3;
+  --text: #18191d;
+  --muted: #5a5d66;
+  --accent: #18191d;
+  --accent-hover: #2a2c32;
+  --accent-ink: #ffffff;
+  --success: #197147;
+  --warning: #96510f;
+  --mention: #b33535;
+  --lock: #8a6600;
+}
+
+[data-theme='cobalt'] {
+  color-scheme: dark;
+  --bg: #11131b;
+  --lowest: #0c0e15;
+  --low: #151822;
+  --surface: #191b23;
+  --high: #1e2230;
+  --highest: #272c3e;
+  --outline: #6e747e;
+  --line: #2c3142;
+  --text: #e1e2ed;
+  --muted: #9ca4b8;
+  --accent: #2f6fed;
+  --accent-hover: #4780f5;
+  --accent-ink: #ffffff;
+  --success: #2e9e6b;
+  --warning: #d9822b;
+  --mention: #e36363;
+  --lock: #e5b93c;
+}
+
+:root {
+  /* `space` and `radii` of the application, and longer steps that only a page needs. */
+  --rail: 56px;
+  --r-sm: 4px;
+  --r: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --gutter: clamp(20px, 4.2vw, 72px);
+  --section: clamp(112px, 17vh, 208px);
+
+  --font: 'Inter Variable', Inter, system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  /* One curve for what arrives, one for what answers the pointer. */
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --snap: cubic-bezier(0.3, 0.7, 0.2, 1);
+}

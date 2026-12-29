@@ -1,0 +1,126 @@
+---
+import Contour from './Contour.astro';
+import Icon from './Icon.astro';
+import Shot from './Shot.astro';
+import cobalt from '../assets/shots/cobalt.webp';
+import mono from '../assets/shots/mono.webp';
+import paper from '../assets/shots/paper.webp';
+import { repo } from '../data/site';
+
+const sizes = '(max-width: 780px) 780px, min(1500px, calc(100vw - 160px))';
+const alt =
+  'Zatrix with the room of an observatory group open: Spaces on the left, then the list of rooms, a conversation with a picture of a nebula, and a thread at the side.';
+---
+
+<section id="top" class="hero" data-progress>
+  <div class="wrap">
+    <div class="word"><Contour shape="word" dx={86} dy={104} /></div>
+    <div class="intro">
+      <h1>A Matrix client with no browser inside.</h1>
+      <div class="side">
+        <p class="lead">
+          Zatrix is a native desktop app for <a href="https://matrix.org">Matrix</a>, the open network for chat. It is
+          written in Zig, draws its own interface, and is made for Linux, macOS and Windows.
+        </p>
+        <p class="actions">
+          <a class="button primary" href="#start">Build it</a>
+          <a class="button" href={repo}>Source on GitHub <Icon name="go_to" size={16} /></a>
+        </p>
+      </div>
+    </div>
+    <figure class="shot">
+      <div data-for="mono"><Shot src={mono} alt={alt} sizes={sizes} eager /></div>
+      <div data-for="paper"><Shot src={paper} alt={alt} sizes={sizes} /></div>
+      <div data-for="cobalt"><Shot src={cobalt} alt={alt} sizes={sizes} /></div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  @property --spread {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+  }
+  .hero {
+    padding-top: clamp(28px, 5vh, 64px);
+  }
+  .word {
+    --spread: calc(1 - 0.94 * min(1, var(--p, 0) * 1.7));
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 32px clamp(32px, 5vw, 96px);
+    align-items: end;
+    margin-block: clamp(24px, 4.5vh, 56px) clamp(36px, 6vh, 72px);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 1.1rem + 4.3vw, 5.1rem);
+    line-height: 0.98;
+    letter-spacing: -0.042em;
+    max-width: 11.5em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  figure {
+    transform-origin: 50% 0;
+    scale: calc(0.95 + 0.05 * min(1, var(--p, 1) * 2.2));
+  }
+  [data-for] {
+    display: none;
+  }
+  :global([data-theme='mono']) [data-for='mono'],
+  :global([data-theme='paper']) [data-for='paper'],
+  :global([data-theme='cobalt']) [data-for='cobalt'] {
+    display: block;
+  }
+  figure :global(img) {
+    width: 100%;
+  }
+
+  /* The outlines come apart, then the words arrive. */
+  :global([data-motion='on']) .word :global(svg) {
+    animation: open 1.7s var(--out) both;
+  }
+  :global([data-motion='on']) .side {
+    animation: rise 1.1s var(--out) 0.35s both;
+  }
+  @keyframes open {
+    from {
+      --spread: 0;
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
+
+  @media (max-width: 980px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 780px) {
+    /* A whole window would be too small to read: its left part, larger. */
+    figure {
+      margin-right: calc(var(--gutter) * -1);
+      border-right: 0;
+      border-radius: var(--r-lg) 0 0 var(--r-lg);
+    }
+    figure :global(img) {
+      width: 780px;
+      max-width: none;
+    }
+  }
+</style>

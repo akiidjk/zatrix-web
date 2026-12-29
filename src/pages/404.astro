@@ -1,0 +1,26 @@
+---
+import Contour from '../components/Contour.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Not found · Zatrix" description="There is no page at this address." noindex>
+  <div class="wrap">
+    <div class="mark"><Contour shape="mark" /></div>
+    <h1 class="title">There is no page here.</h1>
+    <p class="lead">The address may be old or have a typo in it.</p>
+    <a class="button primary" href={import.meta.env.BASE_URL.replace(/\/?$/, '/')}>Back to the start</a>
+  </div>
+</Page>
+
+<style>
+  .wrap {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 22px;
+  }
+  .mark {
+    width: 180px;
+  }
+</style>

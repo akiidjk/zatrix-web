@@ -1,0 +1,119 @@
+---
+/** Two devices that verify each other. Both pictures are from the same run, so the emojis really match. */
+import Shot from './Shot.astro';
+import ada from '../assets/shots/verify-ada.webp';
+import mira from '../assets/shots/verify-mira.webp';
+import { file } from '../data/site';
+
+const sizes = '(max-width: 780px) 70vw, 30vw';
+---
+
+<section id="encryption" aria-labelledby="encryption-title">
+  <div class="wrap">
+    <h2 id="encryption-title" class="title" data-reveal>Two screens, seven emojis, one key.</h2>
+    <div class="layout">
+      <div class="devices" data-progress="enter">
+        <figure class="shot left"><Shot src={ada} alt="Ada's screen: pin, cloud, rocket, mushroom, aeroplane, paperclip, rooster" sizes={sizes} /></figure>
+        <figure class="shot right"><Shot src={mira} alt="Mira's screen shows the same seven emojis in the same order" sizes={sizes} /></figure>
+      </div>
+      <div class="text">
+        <p class="lead" data-reveal>
+          Compare what both sides show and you know who holds the other device. A QR code does the same.
+        </p>
+        <ul data-reveal>
+          <li>Messages and files in encrypted rooms are encrypted on your device. If that fails, nothing is sent. They never fall back to plain text.</li>
+          <li>A key backup keeps your history readable on a new device. Its recovery key is shown once and stored nowhere by Zatrix.</li>
+          <li>Encryption keys and access tokens go to the keyring of your system, and only if you ask to be remembered.</li>
+        </ul>
+        <div class="note" data-reveal>
+          <h3>What you should know first</h3>
+          <p>
+            Encryption is experimental and nobody independent has audited it. The message cache on your disk is not
+            encrypted and stays after you sign out. Use a test account for now, and read the
+            <a href={file('SECURITY.md')}>security notes</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+    overflow-x: clip;
+  }
+  .title {
+    max-width: 12em;
+    margin-bottom: clamp(40px, 8vh, 96px);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(32px, 5vw, 96px);
+    align-items: center;
+  }
+  .devices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    /* They meet when they are in the middle of the window. */
+    --apart: calc(1 - min(1, var(--p, 1) * 1.12));
+  }
+  .shot :global(img) {
+    width: 100%;
+  }
+  .left {
+    border-radius: var(--r-lg) 0 0 var(--r-lg);
+    border-right-width: 0;
+    translate: calc(var(--apart) * -36px) calc(var(--apart) * 90px);
+  }
+  .right {
+    border-radius: 0 var(--r-lg) var(--r-lg) 0;
+    translate: calc(var(--apart) * 36px) calc(var(--apart) * -90px);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-block: 28px;
+  }
+  li {
+    padding-block: 15px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .note {
+    padding: 18px 20px;
+    border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--line));
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--warning) 8%, var(--bg));
+    font-size: 0.96rem;
+  }
+  .note h3 {
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+  @media (max-width: 1100px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .text {
+      max-width: 40em;
+    }
+  }
+  @media (max-width: 560px) {
+    /* Side by side they would be too small to compare. */
+    .devices {
+      grid-template-columns: 1fr;
+    }
+    .left {
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+      border-width: 1px 1px 0;
+      translate: none;
+    }
+    .right {
+      border-radius: 0 0 var(--r-lg) var(--r-lg);
+      translate: none;
+    }
+  }
+</style>

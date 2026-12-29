@@ -1,0 +1,71 @@
+server_name: example.org
+report_stats: false
+suppress_key_server_warning: true
+trusted_key_servers: []
+federation_domain_whitelist: []
+# The rooms probe publishes a room, which Synapse refuses by default.
+room_list_publication_rules:
+  - action: allow
+enable_registration: true
+enable_registration_without_verification: true
+# The probes exceed the default bursts of five logins and ten events.
+rc_login:
+  address:
+    per_second: 1000
+    burst_count: 5000
+  account:
+    per_second: 1000
+    burst_count: 5000
+rc_message:
+  per_second: 1000
+  burst_count: 5000
+# The communities probe creates rooms, joins, knocks and invites far more often than the defaults allow.
+rc_room_creation:
+  per_second: 1000
+  burst_count: 5000
+rc_joins:
+  local:
+    per_second: 1000
+    burst_count: 5000
+rc_joins_per_room:
+  per_second: 1000
+  burst_count: 5000
+rc_invites:
+  per_room:
+    per_second: 1000
+    burst_count: 5000
+  per_user:
+    per_second: 1000
+    burst_count: 5000
+  per_issuer:
+    per_second: 1000
+    burst_count: 5000
+# A synthetic TURN server at a documentation address, so the advanced probe gets credentials.
+turn_uris: ["turn:192.0.2.1:3478?transport=udp", "turns:turn.example.org:5349?transport=tcp"]
+turn_shared_secret: synthetic-turn-secret
+turn_user_lifetime: 1h
+signing_key_path: /data/example.org.signing.key
+media_store_path: /data/media_store
+listeners:
+  - port: 8008
+    type: http
+    tls: false
+    bind_addresses: ["0.0.0.0"]
+    resources:
+      - names: [client]
+database:
+  name: psycopg2
+  args:
+    host: database
+    user: synapse
+    database: synapse
+enable_authenticated_media: true
+presence:
+  enabled: true
+user_directory:
+  enabled: true
+  search_all_users: true
+rc_registration:
+  per_second: 1000
+  burst_count: 1000
+app_service_config_files: ["/config/as.yaml"]

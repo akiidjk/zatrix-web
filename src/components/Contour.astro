@@ -1,0 +1,49 @@
+---
+/**
+ * The artwork as an SVG. `--spread` on it or above it says how far its layers are apart, from 0 to 1.
+ */
+import { height, layers, mark, word } from '../data/contour';
+
+interface Props {
+  shape: 'mark' | 'word';
+  /** How far the last layer is from the first, in units of the drawing. The app has 58 and 78. */
+  dx?: number;
+  dy?: number;
+  class?: string;
+}
+const { shape, dx = 58, dy = 78, class: className } = Astro.props;
+const { path, width } = shape === 'mark' ? mark : word;
+const id = `contour-${shape}-${dx}-${dy}`;
+const all = Array.from({ length: layers }, (_, i) => i / (layers - 1));
+---
+
+<svg
+  class:list={['contour', className]}
+  viewBox={`-2 -2 ${width + dx + 4} ${height + dy + 4}`}
+  style={`--dx:${dx}px;--dy:${dy}px`}
+  aria-hidden="true"
+>
+  <defs><path id={id} d={path} vector-effect="non-scaling-stroke" /></defs>
+  {all.map((t) => <use href={`#${id}`} style={`--t:${+t.toFixed(3)}`} />)}
+</svg>
+
+<style>
+  .contour {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke-width: 0.85;
+  }
+  use {
+    stroke: color-mix(in srgb, var(--accent) calc(18% + 82% * var(--t)), var(--bg));
+    transform: translate(
+      calc(var(--dx) * (1 - var(--t)) * var(--spread, 1)),
+      calc(var(--dy) * (1 - (1 - var(--t)) * var(--spread, 1)))
+    );
+  }
+  use:last-child {
+    stroke-width: 1.8;
+  }
+</style>

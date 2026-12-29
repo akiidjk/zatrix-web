@@ -1,0 +1,242 @@
+---
+/** The window, part by part. One picture stays in view and a camera moves over it while the text passes. */
+import Shot from './Shot.astro';
+import mono from '../assets/shots/mono.webp';
+
+/** `box` is the part in the 1440 × 900 points of the window, `zoom` how close the camera goes. */
+const stops = [
+  {
+    title: 'One window, four parts',
+    text: 'Places on the left, then rooms, then the conversation. A panel opens at the right when you ask for it and folds away when the window gets narrow.',
+    box: [0, 0, 1440, 900],
+    zoom: 1,
+  },
+  {
+    title: 'Spaces live on the rail',
+    text: 'Each Space is a square at the edge. Click it and you are back in the room you last had open there. The bell collects what is waiting for you, in names and counts, never message text.',
+    box: [0, 0, 56, 340],
+    zoom: 2.6,
+  },
+  {
+    title: 'Rooms say what they want from you',
+    text: 'A plain number is unread messages. A red one with an @ is somebody asking for you by name, so the difference does not hang on color. A yellow lock means encrypted; no lock means the server can read it.',
+    box: [57, 0, 281, 530],
+    zoom: 2.05,
+  },
+  {
+    title: 'The timeline holds still',
+    text: 'Messages from one person share a header. When older history or a picture loads above, the line you were reading stays where it was.',
+    box: [338, 49, 742, 739],
+    zoom: 1.55,
+  },
+  {
+    title: 'Side talk goes to the side',
+    text: 'Threads, members, files and pinned messages share one panel. You answer there and the room stays in view.',
+    box: [1080, 0, 360, 395],
+    zoom: 2.5,
+  },
+].map((stop) => {
+  const [x, y, w, h] = stop.box as [number, number, number, number];
+  const half = 0.5 / stop.zoom;
+  // Where the camera looks, but never past the edge of the window.
+  const look = (at: number) => Math.min(1 - half, Math.max(half, at));
+  const cx = look((x + w / 2) / 1440);
+  const cy = look((y + h / 2) / 900);
+  return {
+    ...stop,
+    style: {
+      '--zoom': stop.zoom,
+      '--x': `${((0.5 - cx * stop.zoom) * 100).toFixed(2)}%`,
+      '--y': `${((0.5 - cy * stop.zoom) * 100).toFixed(2)}%`,
+      '--l': `${((x / 1440) * 100).toFixed(2)}%`,
+      '--t': `${((y / 900) * 100).toFixed(2)}%`,
+      '--w': `${((w / 1440) * 100).toFixed(2)}%`,
+      '--h': `${((h / 900) * 100).toFixed(2)}%`,
+    },
+  };
+});
+
+const css = stops
+  .map((stop, i) => `.tour[data-step='${i}'] .camera{${Object.entries(stop.style).map(([k, v]) => `${k}:${v}`).join(';')}}`)
+  .join('');
+---
+
+<section id="window" aria-labelledby="window-title">
+  <h2 id="window-title" class="sr">The window</h2>
+  <div class="wrap tour" data-progress data-steps={stops.length}>
+    <div class="stage">
+      <div class="shot frame">
+        <div class="camera">
+          <Shot
+            src={mono}
+            alt="The Zatrix window: a rail with Spaces, the room list, a conversation and an open thread"
+            sizes="(max-width: 980px) 170vw, 130vw"
+          />
+          <span class="light"></span>
+        </div>
+      </div>
+      <div class="count" aria-hidden="true">
+        {stops.map(() => <i />)}
+      </div>
+    </div>
+    <ol>
+      {
+        stops.map(({ title, text }) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style is:inline set:html={css} />
+<style>
+  section {
+    padding-top: var(--section);
+  }
+  .tour {
+    display: grid;
+    grid-template-columns: minmax(270px, 0.3fr) 1fr;
+    gap: clamp(32px, 3.6vw, 72px);
+  }
+  .stage {
+    grid-area: 1 / 2;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .frame {
+    flex: 1;
+    aspect-ratio: 16 / 10;
+    max-height: 86svh;
+    container-type: size;
+  }
+  .camera {
+    --zoom: 1;
+    --x: 0%;
+    --y: 0%;
+    --l: 0%;
+    --t: 0%;
+    --w: 100%;
+    --h: 100%;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    transform: translate(var(--x), var(--y)) scale(var(--zoom));
+    transition: transform 1.15s cubic-bezier(0.65, 0, 0.15, 1);
+  }
+  .camera :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  /* Everything beside the part goes dark. */
+  .light {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
+    box-shadow: 0 0 0 200vmax rgb(5 6 8 / 0.55);
+    transition: left 1.15s cubic-bezier(0.65, 0, 0.15, 1), top 1.15s cubic-bezier(0.65, 0, 0.15, 1),
+      width 1.15s cubic-bezier(0.65, 0, 0.15, 1), height 1.15s cubic-bezier(0.65, 0, 0.15, 1);
+  }
+  .count {
+    display: grid;
+    gap: 8px;
+  }
+  .count i {
+    width: 3px;
+    height: 26px;
+    border-radius: 2px;
+    background: var(--line);
+    transition: background-color 0.4s;
+  }
+  .tour:not([data-step]) .count {
+    display: none;
+  }
+  .tour[data-step='0'] i:nth-child(1),
+  .tour[data-step='1'] i:nth-child(2),
+  .tour[data-step='2'] i:nth-child(3),
+  .tour[data-step='3'] i:nth-child(4),
+  .tour[data-step='4'] i:nth-child(5) {
+    background: var(--accent);
+  }
+
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  h3 {
+    font-size: clamp(1.65rem, 1.1rem + 1.45vw, 2.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 18px;
+  }
+  p {
+    color: var(--muted);
+    max-width: 27em;
+  }
+  h3 {
+    transition: color 0.5s;
+  }
+  .tour[data-step] h3 {
+    color: var(--muted);
+  }
+  .tour[data-step='0'] li:nth-child(1) h3,
+  .tour[data-step='1'] li:nth-child(2) h3,
+  .tour[data-step='2'] li:nth-child(3) h3,
+  .tour[data-step='3'] li:nth-child(4) h3,
+  .tour[data-step='4'] li:nth-child(5) h3 {
+    color: var(--text);
+  }
+
+  @media (max-width: 980px) {
+    .tour {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .stage {
+      grid-area: auto;
+      z-index: 1;
+      top: 0;
+      height: auto;
+      padding-block: 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    li {
+      min-height: 62svh;
+    }
+    li:last-child {
+      min-height: 56svh;
+    }
+  }
+  @media (max-width: 780px) {
+    .stage {
+      top: 56px;
+    }
+    .count {
+      display: none;
+    }
+  }
+  /* Without the camera there is no reason to wait between the parts. */
+  :global(html:not([data-motion='on'])) li {
+    min-height: 0;
+    padding-block: 28px;
+  }
+</style>

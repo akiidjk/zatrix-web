@@ -1,0 +1,189 @@
+---
+/** The command palette of the app: Ctrl+K, type, Enter. It also is the menu on small screens. */
+import Icon from './Icon.astro';
+import { home, links, sections } from '../data/site';
+
+const at = home(Astro.url);
+---
+
+<dialog id="palette" aria-label="Go to">
+  <div class="field">
+    <Icon name="search" size={16} />
+    <input type="text" placeholder="Go to…" aria-label="Filter" autocomplete="off" spellcheck="false" />
+    <kbd>Esc</kbd>
+  </div>
+  <ul>
+    {
+      sections.map(({ id, label, icon }) => (
+        <li>
+          <a href={`${at}#${id}`}>
+            <Icon name={icon} size={16} />
+            <span>{label}</span>
+          </a>
+        </li>
+      ))
+    }
+    {
+      links.map(({ label, href }) => (
+        <li>
+          <a href={href}>
+            <Icon name="go_to" size={16} />
+            <span>{label}</span>
+            <small>GitHub</small>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="none" hidden>Nothing here has that name.</p>
+</dialog>
+
+<script>
+  import { goTo } from '../scripts/motion';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#palette')!;
+  const input = dialog.querySelector('input')!;
+  const none = dialog.querySelector<HTMLElement>('.none')!;
+  const entries = [...dialog.querySelectorAll('a')];
+  let chosen = 0;
+
+  const shown = () => entries.filter((a) => !a.parentElement!.hidden);
+  function choose(index: number) {
+    const list = shown();
+    chosen = list.length ? (index + list.length) % list.length : 0;
+    entries.forEach((a) => a.toggleAttribute('data-chosen', a === list[chosen]));
+    list[chosen]?.scrollIntoView({ block: 'nearest' });
+  }
+  function filter() {
+    const words = input.value.trim().toLowerCase();
+    for (const a of entries) a.parentElement!.hidden = !a.textContent!.toLowerCase().includes(words);
+    none.hidden = shown().length > 0;
+    choose(0);
+  }
+  function open() {
+    if (dialog.open) return;
+    input.value = '';
+    filter();
+    dialog.showModal();
+    input.focus();
+  }
+
+  input.addEventListener('input', filter);
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') choose(chosen + 1);
+    else if (e.key === 'ArrowUp') choose(chosen - 1);
+    else if (e.key === 'Enter' && e.target === input) shown()[chosen]?.click();
+    else return;
+    e.preventDefault();
+  });
+  dialog.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest('a');
+    if (e.target === dialog || link) dialog.close();
+    if (!link?.hash || !link.getAttribute('href')!.startsWith('#')) return;
+    const target = document.querySelector<HTMLElement>(link.hash);
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    history.pushState(null, '', link.hash);
+    goTo(target);
+  });
+  for (const button of document.querySelectorAll('[data-palette]')) button.addEventListener('click', open);
+  addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'k') return;
+    e.preventDefault();
+    if (dialog.open) dialog.close();
+    else open();
+  });
+</script>
+
+<style>
+  dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-height: min(540px, 76svh);
+    margin: 14svh auto auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--low);
+    color: var(--text);
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+    overflow: hidden;
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: arrive 0.28s var(--out);
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 -10px;
+      scale: 0.985;
+    }
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+  }
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    font-size: 11px;
+  }
+  ul {
+    list-style: none;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding-inline: 10px;
+    border-radius: var(--r);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text);
+  }
+  a :global(svg) {
+    color: var(--muted);
+  }
+  small {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  a[data-chosen],
+  a:hover {
+    background: var(--high);
+  }
+  .none {
+    padding: 14px 20px 20px;
+    color: var(--muted);
+  }
+</style>
